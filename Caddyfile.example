@@ -1,0 +1,24 @@
+# Ejemplo de sitio para Caddy (red docker "proxy" compartida con go2rtc y app).
+camaras.example.com {
+	# Video: solo con sesión válida y solo nombres de cámara (nada de URLs arbitrarias en src)
+	@ws {
+		path /go2rtc/api/ws
+		expression `{query.src}.matches("^[A-Za-z0-9]+_[0-9]+_(sub|main)$")`
+	}
+	handle @ws {
+		forward_auth cctv-app:3000 {
+			uri /auth/check
+		}
+		reverse_proxy cctv-go2rtc:1984
+	}
+	@player path /go2rtc/video-stream.js /go2rtc/video-rtc.js
+	handle @player {
+		reverse_proxy cctv-go2rtc:1984
+	}
+	handle /go2rtc/* {
+		respond 403
+	}
+	handle {
+		reverse_proxy cctv-app:3000
+	}
+}

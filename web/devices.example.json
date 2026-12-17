@@ -1,0 +1,4 @@
+{
+  "suc01": { "name": "Sucursal 1", "model": "DH-XVR1B16H-I", "type": "oficina" },
+  "suc02": { "name": "Sucursal 2", "model": "DH-XVR1B16H-I", "type": "bodega" }
+}

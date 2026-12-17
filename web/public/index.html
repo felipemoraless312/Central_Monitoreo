@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sistema de Videovigilancia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="icon" href="/img/icono.png">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/go2rtc/video-stream.js"></script>
+</head>
+<body class="app">
+  <header class="masthead">
+    <img class="wordmark" src="/img/logo.png" alt="Logo" width="2014" height="453">
+    <span class="system">Sistema de Videovigilancia</span>
+    <dl class="totals">
+      <div><dt>Sitios en línea</dt><dd id="t-sites">—</dd></div>
+      <div><dt>Cámaras</dt><dd id="t-cams">—</dd></div>
+      <div><dt>Hora</dt><dd id="clock">—</dd></div>
+    </dl>
+    <div class="who">
+      <b id="who">—</b>
+      <small id="prev"></small>
+    </div>
+    <form method="post" action="/logout"><button id="logout">Cerrar sesión</button></form>
+  </header>
+
+  <aside class="side">
+    <label class="search"><span class="sr">Buscar sitio</span>
+      <input id="q" type="search" placeholder="Buscar sitio" autocomplete="off">
+    </label>
+    <nav id="sites" aria-label="Sitios"></nav>
+  </aside>
+
+  <main class="view">
+    <section class="head">
+      <div class="title">
+        <p id="v-type" class="kind"></p>
+        <h1 id="v-name">Cargando sitios…</h1>
+        <p id="v-meta" class="meta"></p>
+      </div>
+      <div class="tools">
+        <span id="state" class="status"></span>
+        <div class="seg" role="group" aria-label="Distribución">
+          <button data-n="1" title="1 cámara">1</button><button data-n="4" title="4 cámaras">4</button><button data-n="9" title="9 cámaras">9</button><button data-n="16" title="16 cámaras">16</button>
+        </div>
+        <div class="focus-tools" id="focus-tools" hidden>
+          <button id="back">Volver al mosaico</button>
+          <button id="snap">Capturar imagen</button>
+        </div>
+        <button id="full" class="icon-btn" title="Pantalla completa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <span>Pantalla completa</span>
+        </button>
+        <div class="pager" id="pager" hidden>
+          <button id="prev-pg" aria-label="Página anterior">‹</button>
+          <span id="pg"></span>
+          <button id="next-pg" aria-label="Página siguiente">›</button>
+        </div>
+      </div>
+    </section>
+    <div class="wall">
+      <div id="grid" class="grid"></div>
+    </div>
+    <p class="hint">Clic en una cámara para verla en alta definición. Esc para volver. Flechas izquierda y derecha para cambiar de página.</p>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

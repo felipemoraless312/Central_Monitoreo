@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Iniciar sesión · Sistema de Videovigilancia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="icon" href="/img/icono.png">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="login">
+  <header class="masthead">
+    <img class="wordmark" src="/img/logo.png" alt="Logo" width="2014" height="453">
+    <span class="system">Sistema de Videovigilancia</span>
+    <span class="secure" id="conn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+      <span id="conn-text">Conexión cifrada</span>
+    </span>
+  </header>
+
+  <main class="gate">
+    <form method="post" action="/login" class="signin" id="form" autocomplete="on">
+      <h1>Iniciar sesión</h1>
+      <p class="lead">Acceso restringido a personal autorizado.</p>
+
+      <div id="err" class="alert" role="alert" hidden></div>
+
+      <label for="user">Usuario</label>
+      <input id="user" name="user" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
+
+      <label for="pass">Contraseña</label>
+      <div class="pw">
+        <input id="pass" name="pass" type="password" autocomplete="current-password" required>
+        <button type="button" id="show" aria-controls="pass" aria-pressed="false">Mostrar</button>
+      </div>
+      <p id="caps" class="caps" hidden>Bloq Mayús está activado.</p>
+
+      <button type="submit" id="enter" class="primary">Entrar</button>
+    </form>
+  </main>
+
+
+  <script>
+  {
+    const $ = (id) => document.getElementById(id);
+    const e = new URLSearchParams(location.search).get('e');
+    if (e) {
+      $('err').textContent = e === 'bloqueado'
+        ? 'Acceso bloqueado temporalmente por demasiados intentos fallidos.'
+        : 'Usuario o contraseña incorrectos.';
+      $('err').hidden = false;
+    }
+    if (location.protocol !== 'https:') {
+      $('conn').classList.add('warn');
+      $('conn-text').textContent = 'Conexión no cifrada';
+    }
+    // solo se usa para avisar cuántos intentos quedan tras un fallo
+    fetch('/auth/info', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((i) => {
+      if (!i) return;
+      if (i.left === 0) {
+        $('err').textContent = `Acceso bloqueado temporalmente. Intente de nuevo en ${i.wait} min.`;
+        $('err').hidden = false;
+        $('enter').disabled = true;
+      } else if (e === '1' && i.left < 5) {
+        $('err').textContent = `Usuario o contraseña incorrectos. Le quedan ${i.left} intentos.`;
+      }
+    }).catch(() => {});
+    $('show').onclick = () => {
+      const on = $('pass').type === 'password';
+      $('pass').type = on ? 'text' : 'password';
+      $('show').textContent = on ? 'Ocultar' : 'Mostrar';
+      $('show').setAttribute('aria-pressed', on);
+    };
+    $('pass').addEventListener('keyup', (ev) => { $('caps').hidden = !ev.getModifierState?.('CapsLock'); });
+    $('form').onsubmit = () => { $('enter').disabled = true; $('enter').textContent = 'Verificando…'; $('pass').type = 'password'; };
+  }
+  </script>
+</body>
+</html>

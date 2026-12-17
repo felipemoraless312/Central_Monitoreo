@@ -1,0 +1,51 @@
+# CCTV Dahua — stack en /opt/apps/cctv
+#   bridge  : NetSDK de Dahua, recibe el registro automático de los DVR (puerto 7000 publicado)
+#   go2rtc  : streams -> MSE para el navegador (solo accesible vía Caddy con sesión)
+#   app     : login + mosaico + forward_auth
+name: cctv
+services:
+  bridge:
+    build: { context: ., dockerfile: bridge/Dockerfile }
+    image: cctv-bridge
+    container_name: cctv-bridge
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "7000:7000"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+    networks: [interna]
+    logging: &log
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  go2rtc:
+    image: alexxit/go2rtc:latest
+    container_name: cctv-go2rtc
+    restart: unless-stopped
+    volumes:
+      - ./go2rtc/go2rtc.yaml:/config/go2rtc.yaml
+    networks: [interna, proxy]
+    logging: *log
+
+  app:
+    image: node:22-alpine
+    container_name: cctv-app
+    restart: unless-stopped
+    user: node
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    env_file: app.env
+    environment:
+      BRIDGE_URL: http://bridge:8090
+      GO2RTC_URL: http://go2rtc:1984/go2rtc
+    volumes:
+      - ./web:/app:ro
+    networks: [interna, proxy]
+    depends_on: [bridge, go2rtc]
+    logging: *log
+
+networks:
+  interna:
+  proxy:
+    external: true

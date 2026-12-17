@@ -1,0 +1,14 @@
+# go2rtc: convierte los streams del bridge a MSE (WebSocket) para el navegador.
+# Las cámaras las registra la app vía API (PUT /api/streams); no hace falta listarlas aquí.
+api:
+  listen: ":1984"
+  base_path: "/go2rtc"
+
+# Sin RTSP ni WebRTC: todo va por MSE sobre el HTTPS del proxy.
+rtsp:
+  listen: ""
+webrtc:
+  listen: ""
+
+log:
+  level: info

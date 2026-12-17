@@ -1,0 +1,16 @@
+# Secretos y configuración local
+.env
+app.env
+web/devices.json
+
+# SDK propietario de Dahua (ver sdk/LEEME.md)
+sdk/Bin/
+sdk/Include/
+
+# Logos propios
+web/public/img/*.png
+
+# Binarios y capturas de prueba
+probe/probe
+out/
+*.bak*
